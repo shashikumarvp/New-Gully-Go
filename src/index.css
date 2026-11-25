@@ -1,0 +1,104 @@
+@import "tailwindcss";
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  background: #0b1220;
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Inter, system-ui, sans-serif;
+  touch-action: manipulation;
+}
+
+/* MapLibre tweaks */
+.maplibregl-ctrl-attrib {
+  font-size: 10px;
+  opacity: 0.7;
+}
+.maplibregl-canvas {
+  outline: none;
+}
+.navigation-map .maplibregl-canvas {
+  filter: brightness(1.55) saturate(1.1);
+}
+
+/* The keyless light raster fallback becomes a dark street map in navigation.
+   Filter only tile images, never routes, markers, controls, or attribution. */
+.nav-fallback-map .leaflet-tile-pane img {
+  filter: invert(0.9) hue-rotate(180deg) brightness(0.72) saturate(0.8);
+}
+
+/* (1) Live hardware GPS dot */
+.gps-dot {
+  position: relative;
+  width: 22px;
+  height: 22px;
+}
+.gps-dot .gps-core {
+  position: absolute;
+  inset: 4px;
+  border-radius: 9999px;
+  background: #0ea5e9;
+  border: 2.5px solid #fff;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+}
+.gps-dot .gps-pulse {
+  position: absolute;
+  inset: -6px;
+  border-radius: 9999px;
+  background: rgba(14, 165, 233, 0.35);
+  animation: gps-pulse 2.2s ease-out infinite;
+}
+@keyframes gps-pulse {
+  0% {
+    transform: scale(0.5);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+/* (2)+(3) Start / destination pins */
+.pin {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.45));
+}
+.pin-head {
+  width: 30px;
+  height: 30px;
+  border-radius: 9999px;
+  background: var(--pin);
+  border: 3px solid #fff;
+  color: #fff;
+  font-weight: 900;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.pin-tail {
+  width: 0;
+  height: 0;
+  border-left: 7px solid transparent;
+  border-right: 7px solid transparent;
+  border-top: 12px solid var(--pin);
+  margin-top: -3px;
+}
+
+/* (4) Navigation bike puck */
+.puck {
+  width: 76px;
+  height: 76px;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.55));
+}

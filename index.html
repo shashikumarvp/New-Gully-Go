@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>GullyGo — Bengaluru Two-Wheeler Navigation</title>
+    <meta name="description" content="Flagship two-wheeler navigation for Bengaluru: 5 route alternatives, live traffic, gully shortcuts and voice guidance." />
+    <meta name="theme-color" content="#0b1220" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="GullyGo" />
+    <meta name="format-detection" content="telephone=no" />
+    <link rel="manifest" href="./manifest.json" />
+    <link rel="icon" type="image/png" href="./icons/icon-512.png" />
+    <link rel="apple-touch-icon" href="./icons/icon-512.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-512.png" />
+    <style>
+      #boot-fallback {
+        position: fixed; inset: 0; display: none; z-index: 9999;
+        background: #0b1220; color: #e5e7eb; padding: 24px;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+        align-items: center; justify-content: center; text-align: center;
+      }
+      #boot-fallback.show { display: flex; }
+      #boot-fallback .card { max-width: 420px; }
+      #boot-fallback h1 { font-size: 18px; margin: 0 0 8px; color: #fff; }
+      #boot-fallback p { font-size: 14px; line-height: 1.5; color: #cbd5e1; margin: 0 0 10px; }
+      #boot-fallback code { background: #1e293b; padding: 1px 6px; border-radius: 6px; font-size: 12px; }
+      #boot-fallback button {
+        margin-top: 10px; background: #a3e635; color: #0b1220; border: 0;
+        font-weight: 700; font-size: 14px; padding: 10px 18px; border-radius: 12px; cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+
+    <!-- Shown only if the app never mounts (blank-page guard). -->
+    <div id="boot-fallback" role="alert">
+      <div class="card">
+        <h1>GullyGo didn't start</h1>
+        <p id="boot-fallback-msg">
+          The app's JavaScript failed to load or was blocked. This usually means the site is
+          serving the raw source instead of the built <code>dist/</code> output.
+        </p>
+        <p id="boot-fallback-pages" style="display:none">
+          Open <b>Settings&nbsp;→&nbsp;Pages</b> and set <b>Build and deployment</b> to one of these, then
+          hard-reload (<b>Shift&nbsp;+&nbsp;Cmd&nbsp;+&nbsp;R</b>):
+        </p>
+        <p id="boot-fallback-pages2" style="display:none; text-align:left; background:#111c30; padding:10px 12px; border-radius:10px; font-size:13px;">
+          <b>Option 1 (easiest):</b> Source&nbsp;=&nbsp;<b>Deploy from a branch</b>, Branch&nbsp;=&nbsp;<b>gh-pages</b>, Folder&nbsp;=&nbsp;<b>/ (root)</b>.<br>
+          <b>Option 2:</b> Source&nbsp;=&nbsp;<b>GitHub Actions</b>.<br>
+          Wait for the green <b>Deploy to GitHub Pages</b> run in the <b>Actions</b> tab first.
+        </p>
+        <button onclick="location.reload()">Reload</button>
+      </div>
+    </div>
+
+    <noscript>
+      <div id="boot-fallback" class="show">
+        <div class="card">
+          <h1>JavaScript is required</h1>
+          <p>GullyGo is a web app and needs JavaScript enabled in your browser.</p>
+        </div>
+      </div>
+    </noscript>
+
+    <script>
+      // Boot watchdog: if the React app hasn't mounted shortly after load, surface a
+      // helpful diagnostic instead of leaving a blank page. The app sets
+      // window.__gullygo_booted on successful mount (see src/main.tsx).
+      (function () {
+        var GH_PAGES = /(^|\.)github\.io$/i.test(location.hostname);
+        function show(msg, pages) {
+          var el = document.getElementById("boot-fallback");
+          var m = document.getElementById("boot-fallback-msg");
+          var g = document.getElementById("boot-fallback-pages");
+          var g2 = document.getElementById("boot-fallback-pages2");
+          if (!el) return;
+          if (m && msg) m.textContent = msg;
+          if (g) g.style.display = pages ? "block" : "none";
+          if (g2) g2.style.display = pages ? "block" : "none";
+          el.classList.add("show");
+        }
+        function check() {
+          if (window.__gullygo_booted) return;
+          var root = document.getElementById("root");
+          if (root && root.childNodes && root.childNodes.length) return; // app mounted
+          if (GH_PAGES) {
+            show("The app couldn't start on this GitHub Pages site. It is likely serving the source instead of the built output.", true);
+          } else {
+            show("The app's JavaScript failed to load or was blocked by your browser.", false);
+          }
+        }
+        // Give the (large) single-file bundle a moment to parse and mount.
+        setTimeout(check, 6000);
+        window.addEventListener("error", function (e) {
+          // A fatal load/parse error: surface immediately with the message.
+          if (!window.__gullygo_booted && e && e.message) {
+            setTimeout(function () {
+              if (!window.__gullygo_booted) show("A load error stopped the app: " + e.message, GH_PAGES);
+            }, 300);
+          }
+        });
+      })();
+    </script>
+
+    <script type="module" src="/src/main.tsx"></script>
+
+    <script>
+      // Service worker: best-effort only. Guarded so sandboxed previews (where
+      // service workers are unavailable) never throw.
+      try {
+        if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+          window.addEventListener("load", function () {
+            try {
+              navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(function () {});
+            } catch (e) {}
+          });
+        }
+      } catch (e) {}
+    </script>
+  </body>
+</html>
